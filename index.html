@@ -168,6 +168,32 @@ kbd{font-family:inherit;background:#2b365f;border-radius:6px;padding:1px 6px}
  .eqc{min-height:0}
  .nm{min-height:44px;font-size:19px}
 }
+@media (pointer:coarse) and (orientation:landscape) and (max-height:520px),(orientation:landscape) and (max-height:420px){
+ body{font-size:13px}
+ .top{display:none}
+ .housing{padding:0;height:100vh;height:100dvh;display:flex;flex-direction:column}
+ #stage{flex:1;height:auto;min-height:0;border-radius:0;border:0}
+ .bar{flex:none;border-radius:0;margin:0;padding:3px 6px;gap:4px}
+ .hud{top:4px;left:6px;right:6px;gap:3px}
+ .chip{font-size:11px;padding:1px 7px}
+ .hud .btn,.btn.sm{min-height:28px;padding:2px 8px;font-size:11px;box-shadow:0 2px 0 #1a2140}
+ .hud #shopBtn{box-shadow:0 2px 0 #b8481a}
+ .rack{max-width:45%}.rack .chip{font-size:10px;padding:0 6px}
+ .hint{font-size:11px;padding:2px 10px;white-space:nowrap;max-width:calc(100% - 300px)}
+ .dock{bottom:6px;gap:4px;width:min(300px,calc(100% - 300px))}
+ .mg{padding:4px 8px 6px}.mgt{font-size:12px;margin-bottom:3px}.gauge{height:14px}
+ .act{min-height:40px;min-width:130px;padding:4px 14px;font-size:15px}
+ .hot{gap:4px}
+ .hk{flex:1 0 54px;min-height:42px;padding:2px;font-size:11px;grid-template-columns:auto auto;align-content:center;column-gap:4px}
+ .hk .n{display:none}
+ .bowl,.bowl2{width:18px;height:11px;margin:4px 0 0;grid-row:span 2;align-self:center}.bowl::before,.bowl2::before{left:2px;right:2px;top:-4px;height:7px}
+ .hk small{font-size:9px}
+ .rot{min-width:40px;font-size:11px;padding:2px 5px}
+ .rcpt .paper{max-height:58vh;width:170px}
+ #joy{width:92px;height:92px;left:16px;bottom:12px}#joy i{width:40px;height:40px;margin:-20px 0 0 -20px}
+ #jumpBtn{width:54px!important;height:54px!important;font-size:15px!important;bottom:14px!important;right:16px!important}
+ .ov{align-items:start}
+}
 </style></head><body>
 <header class="top"><h1>붕어빵 포차 키우기</h1><p>회전 틀로 붕어빵을 굽고, 쉬는 동안엔 동네를 걸어 다니며 골목 마트에서 재료와 장비를 사 가게를 키워 보세요.</p></header>
 <main class="housing">
@@ -182,6 +208,7 @@ kbd{font-family:inherit;background:#2b365f;border-radius:6px;padding:1px 6px}
       <button id="viewBtn" class="btn ghost sm" type="button" style="display:none">1인칭</button>
       <button id="jumpBtn" type="button" style="display:none;position:fixed;right:22px;bottom:26px;z-index:20;width:78px;height:78px;border-radius:50%;border:3px solid #fff6e8;background:#f2b544;color:#5a2e14;font:20px Jua,sans-serif;box-shadow:0 6px 0 #b9802a,0 10px 18px rgba(0,0,0,.35);cursor:pointer;touch-action:manipulation">점프</button>
       <button id="staffBtn" class="btn ghost sm" type="button" style="display:none">직원 숨기기</button>
+      <button id="fsBtn" class="btn ghost sm" type="button" style="display:none">전체화면</button>
       <button id="sndBtn" class="btn ghost sm" type="button">소리 켜짐</button>
       <button id="stopBtn" class="btn ghost" type="button">장사 그만하기</button>
       <button id="shopBtn" class="btn" type="button">내 가게 현황</button>
@@ -904,6 +931,10 @@ for(const ev of['pointerup','pointercancel'])act.addEventListener(ev,actUp);
 act.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.repeat){e.preventDefault();actDown()}});act.addEventListener('keyup',e=>{if(e.key==='Enter')actUp()});
 $('qBtn').addEventListener('click',()=>{if(mode==='walk')P.yawT+=Math.PI/4;else rotate(-1)});$('eBtn').addEventListener('click',()=>{if(mode==='walk'){if(!paused)walkAct()}else rotate(1)});
 $('jumpBtn').addEventListener('pointerdown',e=>{e.preventDefault();jump()});
+{const fb=$('fsBtn'),de=document.documentElement,fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+ if(TOUCH&&(document.fullscreenEnabled||document.webkitFullscreenEnabled)){fb.style.display='';
+  const upd=()=>{fb.textContent=fsEl()?'전체화면 끄기':'전체화면'};document.addEventListener('fullscreenchange',upd);document.addEventListener('webkitfullscreenchange',upd);
+  fb.addEventListener('click',()=>{try{if(fsEl())(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{const p=(de.requestFullscreen||de.webkitRequestFullscreen).call(de);if(p&&p.catch)p.catch(()=>{})}}catch(_){}})}}
 const joy=$('joy'),knob=joy.firstElementChild;
 function joyMove(e){const r=joy.getBoundingClientRect(),h=r.width/2,m=h*.72;let dx=e.clientX-r.left-h,dy=e.clientY-r.top-h;const l=Math.hypot(dx,dy);if(l>m){dx*=m/l;dy*=m/l}JOY.x=dx/m;JOY.y=dy/m;knob.style.transform=`translate(${dx}px,${dy}px)`}
 function joyEnd(){JOY.id=null;JOY.x=JOY.y=0;knob.style.transform=''}
