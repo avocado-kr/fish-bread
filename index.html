@@ -125,6 +125,7 @@ kbd{font-family:inherit;background:#2b365f;border-radius:6px;padding:1px 6px}
 #joy{position:absolute;left:14px;bottom:max(16px,env(safe-area-inset-bottom));width:112px;height:112px;border-radius:50%;background:rgba(11,18,38,.45);border:3px solid rgba(255,246,232,.55);z-index:6;touch-action:none;user-select:none;-webkit-user-select:none}
 #joy i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:#f2b544;border:3px solid #fff6e8;box-shadow:0 4px 0 #b9802a;pointer-events:none}
 #joy[hidden]{display:none}
+#jumpBtn:active{transform:translateY(4px);box-shadow:0 2px 0 #b9802a!important}
 @media (hover:hover) and (pointer:fine){#joy{display:none!important}}
 @media (pointer:coarse),(max-width:700px){
  .dock{pointer-events:none}
@@ -156,7 +157,7 @@ kbd{font-family:inherit;background:#2b365f;border-radius:6px;padding:1px 6px}
  .rcpt{transform:translateX(calc(100% - 28px))}
  .rcptT{width:28px;height:52px;font-size:14px;margin-top:4px}
  .rcpt .paper{width:180px;max-height:45vh;font-size:12px;padding:8px 10px 18px}.rcpt h3{font-size:16px}
- #jumpBtn{width:60px!important;height:60px!important;font-size:16px!important;right:12px!important;bottom:max(16px,env(safe-area-inset-bottom))!important}
+ #jumpBtn{width:88px!important;height:88px!important;font-size:22px!important;right:12px!important;bottom:max(16px,env(safe-area-inset-bottom))!important}
  .pop{font-size:17px}
  .ov{padding:8px}
  .card{padding:14px;border-radius:16px}.card h2{font-size:24px}
@@ -191,7 +192,7 @@ kbd{font-family:inherit;background:#2b365f;border-radius:6px;padding:1px 6px}
  .rot{min-width:40px;font-size:11px;padding:2px 5px}
  .rcpt .paper{max-height:58vh;width:170px}
  #joy{width:92px;height:92px;left:16px;bottom:12px}#joy i{width:40px;height:40px;margin:-20px 0 0 -20px}
- #jumpBtn{width:54px!important;height:54px!important;font-size:15px!important;bottom:14px!important;right:16px!important}
+ #jumpBtn{width:76px!important;height:76px!important;font-size:19px!important;bottom:14px!important;right:16px!important}
  .ov{align-items:start}
 }
 </style></head><body>
@@ -206,7 +207,7 @@ kbd{font-family:inherit;background:#2b365f;border-radius:6px;padding:1px 6px}
       <div class="chip" id="rep">★★★☆☆</div>
       <span class="sp"></span>
       <button id="viewBtn" class="btn ghost sm" type="button" style="display:none">1인칭</button>
-      <button id="jumpBtn" type="button" style="display:none;position:fixed;right:22px;bottom:26px;z-index:20;width:78px;height:78px;border-radius:50%;border:3px solid #fff6e8;background:#f2b544;color:#5a2e14;font:20px Jua,sans-serif;box-shadow:0 6px 0 #b9802a,0 10px 18px rgba(0,0,0,.35);cursor:pointer;touch-action:manipulation">점프</button>
+      <button id="jumpBtn" type="button" style="display:none;position:fixed;right:22px;bottom:26px;z-index:20;pointer-events:auto;user-select:none;-webkit-user-select:none;width:96px;height:96px;border-radius:50%;border:3px solid #fff6e8;background:#f2b544;color:#5a2e14;font:24px Jua,sans-serif;box-shadow:0 6px 0 #b9802a,0 10px 18px rgba(0,0,0,.35);cursor:pointer;touch-action:manipulation">점프</button>
       <button id="staffBtn" class="btn ghost sm" type="button" style="display:none">직원 숨기기</button>
       <button id="fsBtn" class="btn ghost sm" type="button" style="display:none">전체화면</button>
       <button id="sndBtn" class="btn ghost sm" type="button">소리 켜짐</button>
@@ -930,7 +931,7 @@ act.addEventListener('pointerdown',e=>{e.preventDefault();try{act.setPointerCapt
 for(const ev of['pointerup','pointercancel'])act.addEventListener(ev,actUp);
 act.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.repeat){e.preventDefault();actDown()}});act.addEventListener('keyup',e=>{if(e.key==='Enter')actUp()});
 $('qBtn').addEventListener('click',()=>{if(mode==='walk')P.yawT+=Math.PI/4;else rotate(-1)});$('eBtn').addEventListener('click',()=>{if(mode==='walk'){if(!paused)walkAct()}else rotate(1)});
-$('jumpBtn').addEventListener('pointerdown',e=>{e.preventDefault();jump()});
+$('jumpBtn').addEventListener('pointerdown',e=>{e.preventDefault();jump()});$('jumpBtn').addEventListener('click',e=>{if(!e.detail)jump()});
 {const fb=$('fsBtn'),de=document.documentElement,fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
  if(TOUCH&&(document.fullscreenEnabled||document.webkitFullscreenEnabled)){fb.style.display='';
   const upd=()=>{fb.textContent=fsEl()?'전체화면 끄기':'전체화면'};document.addEventListener('fullscreenchange',upd);document.addEventListener('webkitfullscreenchange',upd);
