@@ -122,7 +122,12 @@ h1{margin:0;font-size:clamp(30px,5vw,44px);line-height:1.05;color:var(--gold)}
 .note{color:var(--soft);font-size:14px;margin-top:16px}
 kbd{font-family:inherit;background:#2b365f;border-radius:6px;padding:1px 6px}
 @media(max-width:600px){.chip{font-size:14px;padding:4px 9px}.hint{font-size:13px;top:130px}.rack{top:92px}.act{min-width:180px;font-size:20px;min-height:54px}.hk{flex-basis:64px;min-height:80px;font-size:14px}.rot{min-width:50px;font-size:14px}.dock{bottom:12px}.packs{gap:5px}.pk{font-size:14px}}
+#joy{position:absolute;left:14px;bottom:max(16px,env(safe-area-inset-bottom));width:112px;height:112px;border-radius:50%;background:rgba(11,18,38,.45);border:3px solid rgba(255,246,232,.55);z-index:6;touch-action:none;user-select:none;-webkit-user-select:none}
+#joy i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:#f2b544;border:3px solid #fff6e8;box-shadow:0 4px 0 #b9802a;pointer-events:none}
+#joy[hidden]{display:none}
+@media (hover:hover) and (pointer:fine){#joy{display:none!important}}
 @media (pointer:coarse),(max-width:700px){
+ .dock{pointer-events:none}
  body{font-size:14px}
  .top{display:none}
  .housing{padding:0;height:100vh;height:100dvh;display:flex;flex-direction:column}
@@ -184,6 +189,7 @@ kbd{font-family:inherit;background:#2b365f;border-radius:6px;padding:1px 6px}
     <div class="rack" id="rack"></div>
     <div class="hint" id="hint"></div>
     <div class="rcpt" id="rcpt"><button class="rcptT" id="rcptT" type="button" aria-label="주문 영수증 열고 닫기">◀</button><div class="paper"><h3>주문서</h3><div id="rcptL"></div></div></div>
+    <div id="joy" hidden aria-hidden="true"><i></i></div>
     <div class="dock">
       <div class="mg" id="mg"><div class="mgt" id="mgt"></div><div class="gauge"><span class="zone" id="zone"></span><span class="pz" id="pz"></span><i id="gfill"></i><b id="gmark"></b></div></div>
       <button id="actBtn" class="act" type="button">반죽 붓기</button>
@@ -203,6 +209,7 @@ kbd{font-family:inherit;background:#2b365f;border-radius:6px;padding:1px 6px}
 <script>
 if(!window.THREE){document.getElementById('ov').innerHTML='<div class="card"><h2>3D 엔진을 불러오지 못했어요</h2><p class="sub">인터넷 연결을 확인하고 새로고침해 주세요.</p></div>'}else{
 const $=id=>document.getElementById(id);
+const JOY={x:0,y:0,id:null},TOUCH=matchMedia('(pointer:coarse)').matches;
 const C=h=>new THREE.Color(h).convertSRGBToLinear();
 /* ---------- 데이터 ---------- */
 const F={red:{n:'팥',css:'#a8322f',p:500,c:40,u:0,sp:.9},cream:{n:'슈크림',css:'#f6d77a',p:600,c:60,u:2000,sp:1.05},choco:{n:'초코',css:'#6b3a22',p:650,c:80,u:3500,sp:1.15},cheese:{n:'치즈',css:'#ffd23f',p:700,c:100,u:5000,sp:1.25},
@@ -896,7 +903,13 @@ act.addEventListener('pointerdown',e=>{e.preventDefault();try{act.setPointerCapt
 for(const ev of['pointerup','pointercancel'])act.addEventListener(ev,actUp);
 act.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.repeat){e.preventDefault();actDown()}});act.addEventListener('keyup',e=>{if(e.key==='Enter')actUp()});
 $('qBtn').addEventListener('click',()=>{if(mode==='walk')P.yawT+=Math.PI/4;else rotate(-1)});$('eBtn').addEventListener('click',()=>{if(mode==='walk'){if(!paused)walkAct()}else rotate(1)});
-$('jumpBtn').addEventListener('pointerdown',e=>{e.preventDefault();jump()});$('viewBtn').addEventListener('click',()=>{if(mode==='walk')setFP(!CAM.fp);else{CAM.oy=CAM.op=0;CAM.oz=1}});
+$('jumpBtn').addEventListener('pointerdown',e=>{e.preventDefault();jump()});
+const joy=$('joy'),knob=joy.firstElementChild;
+function joyMove(e){const r=joy.getBoundingClientRect(),h=r.width/2,m=h*.72;let dx=e.clientX-r.left-h,dy=e.clientY-r.top-h;const l=Math.hypot(dx,dy);if(l>m){dx*=m/l;dy*=m/l}JOY.x=dx/m;JOY.y=dy/m;knob.style.transform=`translate(${dx}px,${dy}px)`}
+function joyEnd(){JOY.id=null;JOY.x=JOY.y=0;knob.style.transform=''}
+joy.addEventListener('pointerdown',e=>{e.preventDefault();JOY.id=e.pointerId;try{joy.setPointerCapture(e.pointerId)}catch(_){}joyMove(e)});
+joy.addEventListener('pointermove',e=>{if(e.pointerId===JOY.id)joyMove(e)});
+for(const ev of['pointerup','pointercancel','lostpointercapture'])joy.addEventListener(ev,e=>{if(e.pointerId===JOY.id)joyEnd()});$('viewBtn').addEventListener('click',()=>{if(mode==='walk')setFP(!CAM.fp);else{CAM.oy=CAM.op=0;CAM.oz=1}});
 $('staffBtn').addEventListener('click',()=>{S.hideStaff=!S.hideStaff;staffVis();save()});
 $('kBtn').addEventListener('click',()=>{if(mode==='play')setKmode(kmode==='snk'?'fish':'snk')});
 $('rcptT').addEventListener('click',()=>{const r=$('rcpt'),o=r.classList.toggle('open');$('rcptT').textContent=o?'▶':'◀'});
@@ -1046,8 +1059,9 @@ function walkClick(e){const r=R.domElement.getBoundingClientRect();ptr.set((e.cl
 function jump(){if(mode!=='walk'||paused||movie||P.sit>0||P.jh>0)return;P.jv=6.2;P.jh=.001;beep(660,.05);setTimeout(()=>beep(880,.05),60)}
 function walkStep(dt){const g=P.g,u=g.userData;if(movie)return;if(P.jh>0){P.jv-=18*dt;P.jh+=P.jv*dt;if(P.jh<=0){P.jh=0;P.jv=0;beep(300,.04)}}const air=P.jh>0;
  if(P.sit>0){P.sit=Math.max(0,P.sit-dt*2);g.position.y=-.3*P.sit;g.userData.legs.forEach(l=>l.rotation.x=-1.45*P.sit);return}
- const K=P.keys,ix=(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0),iz=(K.KeyS||K.ArrowDown?1:0)-(K.KeyW||K.ArrowUp?1:0);let vx=0,vz=0;
- if(ix||iz){P.tgt=null;const c=Math.cos(P.yaw),s=Math.sin(P.yaw);vx=ix*c+iz*s;vz=-ix*s+iz*c;const l=Math.hypot(vx,vz);vx/=l;vz/=l}
+ const K=P.keys;let ix=(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0),iz=(K.KeyS||K.ArrowDown?1:0)-(K.KeyW||K.ArrowUp?1:0),vx=0,vz=0;
+ if(Math.hypot(JOY.x,JOY.y)>.15){ix+=JOY.x;iz+=JOY.y}
+ if(ix||iz){P.tgt=null;const c=Math.cos(P.yaw),s=Math.sin(P.yaw);vx=ix*c+iz*s;vz=-ix*s+iz*c;const l=Math.hypot(vx,vz),m=Math.min(1,l)/l;vx*=m;vz*=m}
  else if(P.tgt){const dx=P.tgt.x-g.position.x,dz=P.tgt.z-g.position.z,l=Math.hypot(dx,dz);if(l<.15)P.tgt=null;else{vx=dx/l;vz=dz/l}}
  if(!P.tgt)tmark.visible=false;
  if(vx||vz){const ox=g.position.x,oz=g.position.z,sp=(K.ShiftLeft||K.ShiftRight?6.5:4.2)*dt;g.position.x+=vx*sp;g.position.z+=vz*sp;collide(g.position);
@@ -1091,9 +1105,9 @@ function hud(){$('money').textContent=fmt(S.money);if($('shopName').textContent!
  {const sb2=$('staffBtn'),sl2=S.hideStaff?'직원 보이기':'직원 숨기기';sb2.style.display=S.staff.length?'':'none';if(sb2.textContent!==sl2)sb2.textContent=sl2}
  {const pl=mode==='play',bar=$('bar');bar.classList.toggle('off',!pl);$('rcpt').hidden=!pl;if(pl)receipt();const kb=$('kBtn'),kl=kmode==='snk'?'붕어빵<br>굽기':'분식<br>열기';kb.style.display=S.lv.hall?'':'none';kb.classList.toggle('on',kmode==='snk');if(kb.innerHTML!==kl)kb.innerHTML=kl;
   const hide=kmode==='snk';$('qBtn').style.display=$('eBtn').style.display=hide?'none':''}
- $('jumpBtn').style.display=mode==='walk'&&!movie?'':'none';const vb=$('viewBtn'),vl=mode==='walk'?(CAM.fp?'3인칭 보기':'1인칭 보기'):'시점 되돌리기';vb.style.display=mode==='walk'||(mode==='play'&&(CAM.oy||CAM.op||CAM.oz!==1))?'':'none';if(vb.textContent!==vl)vb.textContent=vl;
+ $('jumpBtn').style.display=mode==='walk'&&!movie?'':'none';{const jh=!(mode==='walk'&&!movie&&!paused);if(joy.hidden!==jh){joy.hidden=jh;if(jh)joyEnd()}}const vb=$('viewBtn'),vl=mode==='walk'?(CAM.fp?'3인칭 보기':'1인칭 보기'):'시점 되돌리기';vb.style.display=mode==='walk'||(mode==='play'&&(CAM.oy||CAM.op||CAM.oz!==1))?'':'none';if(vb.textContent!==vl)vb.textContent=vl;
  if(mode==='walk'&&movie){const lab='영화 그만 보기';act.style.display='';if(act.dataset.l!==lab){act.dataset.l=lab;act.textContent=lab+' (E)';act.className='act bad'}const he=$('hint'),h='상영 중이에요 · E나 Esc로 그만 볼 수 있어요';if(he.textContent!==h)he.textContent=h;he.style.opacity=paused?0:1;return}
- if(mode==='walk'){const it=nearI();let lab='',h='WASD·방향키 또는 땅 클릭으로 걸어요 · 우클릭 드래그 시점 · 휠 줌 · V 1인칭 · 길 건너편이 골목 마트예요';
+ if(mode==='walk'){const it=nearI();let lab='',h=TOUCH?'왼쪽 아래 조이스틱이나 땅을 눌러 걸어요 · 화면을 끌어 시점을 돌려요 · 길 건너편이 골목 마트예요':'WASD·방향키 또는 땅 클릭으로 걸어요 · 우클릭 드래그 시점 · 휠 줌 · V 1인칭 · 길 건너편이 골목 마트예요';
   if(it){lab=it.lab;h=it.hint}else if(P.inside)h=(P.inside.name||'건물')+' 안이에요'+(P.inside===mart?' · 재료, 장비, 건물 확장 코너와 계산대가 있어요':P.inside===CO?' · 후보 앞에서 E로 면접을 보고, 엘리베이터로 1~4층을 오가요':P.inside===HALL?' · 내 실내 식당이에요':' · 아직 준비 중이라 물건은 살 수 없어요');
   act.style.display=lab?'':'none';if(lab&&act.dataset.l!==lab){act.dataset.l=lab;act.textContent=lab+' (E)';act.className='act go'}
   const he=$('hint');if(he.textContent!==h)he.textContent=h;he.style.opacity=paused?0:1;return}
