@@ -1103,7 +1103,7 @@ function walkStep(dt){const g=P.g,u=g.userData;if(movie)return;if(P.jh>0){P.jv-=
  else if(!air){g.position.y=P.fy;u.arms.forEach(a=>a.rotation.x*=.8);u.legs.forEach(a=>a.rotation.x*=.8)}
  if(air)g.position.y=P.fy+P.jh}
 
-/* ---------- 3D 입력 (왼쪽 클릭: 행동/이동, 오른쪽 드래그: 시점) ---------- */
+/* ---------- 3D 입력 (왼쪽 클릭: 행동, 오른쪽 드래그: 시점) ---------- */
 const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let cvHold=false,drag=null;
 function hitAt(e){const r=R.domElement.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,cam);
  const objs=molds.filter(m=>m.g.visible).map(m=>m.hit).concat(STN.visible&&kmode==='snk'?pots.map(p=>p.hit):[]).concat(custs.filter(c=>c.st==='wait').flatMap(c=>[c.g,c.sp]));
@@ -1123,9 +1123,9 @@ cvs.addEventListener('pointerdown',e=>{if(paused)return;drag={id:e.pointerId,x:e
  if(k.cust)serve(k.cust);else if(k.pot!=null)potClick(k.pot);else if(k.mold===fi||mg){cvHold=true;actDown()}else goTo(k.mold)});
 cvs.addEventListener('pointermove',e=>{if(drag&&drag.id===e.pointerId){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;drag.moved+=Math.abs(dx)+Math.abs(dy);
   if(!drag.rot&&!drag.used&&drag.moved>8)drag.rot=true;if(drag.rot&&!paused){look(dx,dy);cvs.style.cursor='grabbing'}return}
- if(!paused)cvs.style.cursor=mode==='walk'||hitAt(e)?'pointer':'default'});
+ if(!paused)cvs.style.cursor=mode==='play'&&hitAt(e)?'pointer':'default'});
 for(const ev of['pointerup','pointercancel'])cvs.addEventListener(ev,e=>{const d=drag;if(!d||d.id!==e.pointerId)return;drag=null;cvs.style.cursor='';if(cvHold){cvHold=false;actUp()}
- if(ev==='pointerup'&&!d.rot&&!d.used&&d.b===0&&mode==='walk'&&!paused)walkClick(e)});
+});
 cvs.addEventListener('wheel',e=>{if(paused||(mode!=='walk'&&mode!=='play'))return;e.preventDefault();const k=Math.exp(e.deltaY*.0012);
  if(mode==='walk'){if(CAM.fp){if(e.deltaY>0)setFP(false)}else{if(e.deltaY<0&&CAM.d<=2.3)setFP(true);else CAM.d=clamp(CAM.d*k,2.2,14)}}else CAM.oz=clamp(CAM.oz*k,.6,1.5)},{passive:false});
 
@@ -1139,7 +1139,7 @@ function hud(){$('money').textContent=fmt(S.money);if($('shopName').textContent!
   const hide=kmode==='snk';$('qBtn').style.display=$('eBtn').style.display=hide?'none':''}
  $('jumpBtn').style.display=mode==='walk'&&!movie?'':'none';{const jh=!(mode==='walk'&&!movie&&!paused);if(joy.hidden!==jh){joy.hidden=jh;if(jh)joyEnd()}}const vb=$('viewBtn'),vl=mode==='walk'?(CAM.fp?'3인칭 보기':'1인칭 보기'):'시점 되돌리기';vb.style.display=mode==='walk'||(mode==='play'&&(CAM.oy||CAM.op||CAM.oz!==1))?'':'none';if(vb.textContent!==vl)vb.textContent=vl;
  if(mode==='walk'&&movie){const lab='영화 그만 보기';act.style.display='';if(act.dataset.l!==lab){act.dataset.l=lab;act.textContent=lab+' (E)';act.className='act bad'}const he=$('hint'),h='상영 중이에요 · E나 Esc로 그만 볼 수 있어요';if(he.textContent!==h)he.textContent=h;he.style.opacity=paused?0:1;return}
- if(mode==='walk'){const it=nearI();let lab='',h=TOUCH?'왼쪽 아래 조이스틱이나 땅을 눌러 걸어요 · 화면을 끌어 시점을 돌려요 · 길 건너편이 골목 마트예요':'WASD·방향키 또는 땅 클릭으로 걸어요 · 우클릭 드래그 시점 · 휠 줌 · V 1인칭 · 길 건너편이 골목 마트예요';
+ if(mode==='walk'){const it=nearI();let lab='',h=TOUCH?'왼쪽 아래 조이스틱으로 걸어요 · 화면을 끌어 시점을 돌려요 · 길 건너편이 골목 마트예요':'WASD·방향키로 걸어요 · 우클릭 드래그 시점 · 휠 줌 · V 1인칭 · 길 건너편이 골목 마트예요';
   if(it){lab=it.lab;h=it.hint}else if(P.inside)h=(P.inside.name||'건물')+' 안이에요'+(P.inside===mart?' · 재료, 장비, 건물 확장 코너와 계산대가 있어요':P.inside===CO?' · 후보 앞에서 E로 면접을 보고, 엘리베이터로 1~4층을 오가요':P.inside===HALL?' · 내 실내 식당이에요':' · 아직 준비 중이라 물건은 살 수 없어요');
   act.style.display=lab?'':'none';if(lab&&act.dataset.l!==lab){act.dataset.l=lab;act.textContent=lab+' (E)';act.className='act go'}
   const he=$('hint');if(he.textContent!==h)he.textContent=h;he.style.opacity=paused?0:1;return}
