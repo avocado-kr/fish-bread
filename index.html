@@ -122,6 +122,47 @@ h1{margin:0;font-size:clamp(30px,5vw,44px);line-height:1.05;color:var(--gold)}
 .note{color:var(--soft);font-size:14px;margin-top:16px}
 kbd{font-family:inherit;background:#2b365f;border-radius:6px;padding:1px 6px}
 @media(max-width:600px){.chip{font-size:14px;padding:4px 9px}.hint{font-size:13px;top:130px}.rack{top:92px}.act{min-width:180px;font-size:20px;min-height:54px}.hk{flex-basis:64px;min-height:80px;font-size:14px}.rot{min-width:50px;font-size:14px}.dock{bottom:12px}.packs{gap:5px}.pk{font-size:14px}}
+@media (pointer:coarse),(max-width:700px){
+ body{font-size:14px}
+ .top{display:none}
+ .housing{padding:0;height:100vh;height:100dvh;display:flex;flex-direction:column}
+ #stage{flex:1;height:auto;min-height:0;border-radius:0;border:0}
+ .bar{flex:none;border-radius:0;margin:0;padding:5px 5px max(5px,env(safe-area-inset-bottom));gap:5px}
+ .hud{top:max(5px,env(safe-area-inset-top));left:5px;right:5px;gap:4px;align-items:center}
+ .chip{font-size:12px;padding:2px 8px;line-height:1.5}
+ .coin{width:10px;height:10px;margin-right:4px}
+ .rack{right:5px;gap:3px;max-width:70%}.rack .chip{font-size:11px;padding:1px 7px}
+ .dot{width:9px;height:9px;margin-right:3px;border-width:1px}
+ .btn{min-height:34px;padding:4px 11px;font-size:14px;border-radius:10px;box-shadow:0 3px 0 #b8481a}
+ .btn.ghost{box-shadow:0 3px 0 #1a2140}
+ .hud .btn,.btn.sm{min-height:30px;padding:3px 9px;font-size:12px}
+ .hint{font-size:12px;padding:3px 10px;white-space:normal;border-radius:12px;line-height:1.4;max-width:calc(100% - 80px)}
+ .dock{bottom:8px;gap:6px;width:min(330px,calc(100% - 16px))}
+ .mg{padding:6px 10px 8px;border-radius:12px}.mgt{font-size:13px;margin-bottom:4px}.gauge{height:18px;border-radius:9px}
+ .act{min-height:46px;min-width:150px;padding:6px 18px;font-size:17px;border-radius:14px;box-shadow:0 4px 0 #a8741c,0 6px 16px rgba(0,0,0,.35)}
+ .act.wait{box-shadow:0 4px 0 #2f3550}.act.go{box-shadow:0 4px 0 #2a8a45}.act.bad{box-shadow:0 4px 0 #9a3426}
+ .rot{min-width:44px;font-size:12px;padding:3px 6px;border-radius:10px;line-height:1.25;box-shadow:0 3px 0 #a8741c}
+ .rot.kb{box-shadow:0 3px 0 #8e2014}
+ .hot{gap:4px}
+ .hk{flex:1 0 48px;min-height:56px;padding:3px 2px;font-size:12px;border-width:2px;border-radius:10px;gap:0;line-height:1.3}
+ .hk .n{font-size:10px;left:4px;top:1px}
+ .bowl,.bowl2{width:26px;height:16px;margin-top:5px}.bowl::before,.bowl2::before{left:3px;right:3px;top:-5px;height:9px}
+ .hk small{font-size:10px}
+ .rcpt{transform:translateX(calc(100% - 28px))}
+ .rcptT{width:28px;height:52px;font-size:14px;margin-top:4px}
+ .rcpt .paper{width:180px;max-height:45vh;font-size:12px;padding:8px 10px 18px}.rcpt h3{font-size:16px}
+ #jumpBtn{width:60px!important;height:60px!important;font-size:16px!important;right:12px!important;bottom:max(16px,env(safe-area-inset-bottom))!important}
+ .pop{font-size:17px}
+ .ov{padding:8px}
+ .card{padding:14px;border-radius:16px}.card h2{font-size:24px}
+ .stats{gap:6px;margin:10px 0}.stats div{padding:7px 9px}.stats b{font-size:19px}.stats span{font-size:12px}
+ .row{padding:8px 10px;gap:8px}.row b{font-size:16px}.row small{font-size:12px}.row .btn{min-width:84px}
+ .tab{font-size:14px;min-height:36px;padding:4px 11px;border-width:2px}
+ .ing,.eqc{padding:9px 10px;border-radius:14px}.ih b,.eqc b{font-size:16px}.ih small,.eqc small{font-size:12px}
+ .pk,.eqc .btn,.ing .btn{min-height:42px;font-size:13px;border-radius:12px;border-width:2px}
+ .eqc{min-height:0}
+ .nm{min-height:44px;font-size:19px}
+}
 </style></head><body>
 <header class="top"><h1>붕어빵 포차 키우기</h1><p>회전 틀로 붕어빵을 굽고, 쉬는 동안엔 동네를 걸어 다니며 골목 마트에서 재료와 장비를 사 가게를 키워 보세요.</p></header>
 <main class="housing">
@@ -780,10 +821,12 @@ function finish(c){const p=c.g.position.clone().setY(2.4),pay=Math.round(c.acc/1
  const from=bag.position.clone(),to=c.g.position.clone().add(new THREE.Vector3(-.36,.62,.15));
  tween({dur:.5,step:u=>{bag.position.lerpVectors(from,to,u);bag.position.y+=Math.sin(u*Math.PI)*.9;bag.rotation.y=u*6},done:()=>{scene.remove(bag);bag.position.set(0,-.62,0);bag.rotation.set(0,0,0);c.g.userData.arms[0].add(bag)}});
  leave(c,false,.8);syncRack()}
-function serve(c){if(c.st!=='wait')return;const p=c.g.position.clone().setY(2.4);
- const miss=c.order.map(o=>({o,n:o.q-o.got-pool(o.f).filter(t=>t.f===o.f&&!t.fly).length})).filter(m=>m.n>0);
- if(miss.length){pop(p,miss.map(m=>IT(m.o.f).n+' '+m.n+'개 더 필요해요').join(', '),'#ffd9c8');beep(200,.12,'square');return}
- c.order.forEach(o=>{while(o.got<o.q&&giveOne(c,o));});finish(c)}
+function serve(c){if(c.st!=='wait')return;const p=c.g.position.clone().setY(2.4);let n=0;
+ c.order.forEach(o=>{while(o.got<o.q&&giveOne(c,o))n++});
+ if(c.order.every(o=>o.got>=o.q)){finish(c);return}
+ const miss=c.order.filter(o=>o.got<o.q).map(o=>IT(o.f).n+' '+(o.q-o.got)+'개 더 필요해요').join(', ');
+ if(n){flyTo(c);beep(760,.05);pop(p,n+'개 건넸어요 · '+miss,'#c9ffd6');bubble(c);syncRack();return}
+ pop(p,miss,'#ffd9c8');beep(200,.12,'square')}
 function flyTo(c){const fl=fish(.5);fl.position.copy(RK.localToWorld(new THREE.Vector3(0,.5,.3)));scene.add(fl);const from=fl.position.clone(),to=c.g.position.clone().add(new THREE.Vector3(0,1.2,.3));
  tween({dur:.45,step:u=>{fl.position.lerpVectors(from,to,u);fl.position.y+=Math.sin(u*Math.PI);fl.rotation.y=u*5},done:()=>{scene.remove(fl);fl.material.dispose()}})}
 function autoSell(){for(const c of custs){if(c.st!=='wait')continue;for(const o of c.order){if(o.got>=o.q)continue;if(!giveOne(c,o))continue;
@@ -1018,7 +1061,14 @@ function walkStep(dt){const g=P.g,u=g.userData;if(movie)return;if(P.jh>0){P.jv-=
 const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let cvHold=false,drag=null;
 function hitAt(e){const r=R.domElement.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,cam);
  const objs=molds.filter(m=>m.g.visible).map(m=>m.hit).concat(STN.visible&&kmode==='snk'?pots.map(p=>p.hit):[]).concat(custs.filter(c=>c.st==='wait').flatMap(c=>[c.g,c.sp]));
- for(const h of ray.intersectObjects(objs,true)){let o=h.object;while(o&&!o.userData.k)o=o.parent;if(o)return o.userData.k}return null}
+ for(const h of ray.intersectObjects(objs,true)){let o=h.object;while(o&&!o.userData.k)o=o.parent;if(o)return o.userData.k}
+ if(mode!=='play')return null;const px=e.clientX-r.left,py=e.clientY-r.top,v=new THREE.Vector3();let best=null,bd=(e.pointerType==='mouse'?36:58)**2;
+ for(const c of custs){if(c.st!=='wait')continue;for(const y of[.8,1.6,2.85]){v.set(0,y,0);c.g.localToWorld(v).project(cam);if(v.z>1)continue;
+  const d=((v.x+1)/2*r.width-px)**2+((1-v.y)/2*r.height-py)**2;if(d<bd){bd=d;best=c}}}
+ return best?{cust:best}:null}
+{const hudE=document.querySelector('.hud'),rk=$('rack'),hn=$('hint'),rc=$('rcpt');
+ const lay=()=>{const t=hudE.offsetTop+hudE.offsetHeight+6,t2=t+(rk.offsetHeight?rk.offsetHeight+6:0);rk.style.top=t+'px';hn.style.top=t2+'px';rc.style.top=(t2+hn.offsetHeight+6)+'px'};
+ const ro=new ResizeObserver(lay);[hudE,rk,hn,box].forEach(el=>ro.observe(el));lay()}
 const cvs=R.domElement;
 cvs.addEventListener('contextmenu',e=>e.preventDefault());
 cvs.addEventListener('pointerdown',e=>{if(paused)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,b:e.button,rot:e.button===2,moved:0,used:false};
@@ -1062,7 +1112,7 @@ function hud(){$('money').textContent=fmt(S.money);if($('shopName').textContent!
  let h;const ready=molds.some(o=>o.g.visible&&o.st==='cook'&&o.t/ct()>=1),okC=custs.some(c=>c.st==='wait'&&canFill(c));
  if(mg&&mg.type==='pour')h='꾹 누른 채로 게이지를 채우고 초록에서 떼요';else if(mg)h='1~6으로 재료를 바꿀 수 있어요 · 가운데 초록에서 누르세요';
  else if(S.stock.batter<1)h='반죽이 떨어졌어요 · 장사 그만하기 → 동네 구경 → 골목 마트에서 사 와요';
- else if(pots.some(p=>p.st==='cook'&&p.t/SNK[p.f].t>=1&&p.t/SNK[p.f].t<=2.4))h='분식이 다 됐어요 · R이나 분식 열기로 가서 그릇에 담아요';else if(okC)h='초록 말풍선 손님을 눌러 건네요';else if(m.st==='cook'&&k>=1)h='다 익었어요! 꺼내기를 누르세요';else if(ready)h='초록 라인 틀이 있어요 · Q/E로 돌려 앞으로 가져와요';
+ else if(pots.some(p=>p.st==='cook'&&p.t/SNK[p.f].t>=1&&p.t/SNK[p.f].t<=2.4))h='분식이 다 됐어요 · R이나 분식 열기로 가서 그릇에 담아요';else if(okC)h='초록 말풍선 손님을 눌러 건네요';else if(custs.some(c=>c.st==='wait')&&rack.some(t=>!t.fly))h='손님을 누르면 있는 만큼 먼저 건네요';else if(m.st==='cook'&&k>=1)h='다 익었어요! 꺼내기를 누르세요';else if(ready)h='초록 라인 틀이 있어요 · Q/E로 돌려 앞으로 가져와요';
  else if(m.st==='empty')h='Space나 큰 버튼을 꾹 눌러 반죽을 부어요';else h='Q/E로 틀을 돌려 다른 칸을 채워요 · 우클릭 드래그로 시점을 돌려요';
  const he=$('hint');if(he.textContent!==h)he.textContent=h;he.style.opacity=paused?0:1}
 let saveT=10;function step(dt){if(sg)sgUpdate(dt);if((saveT-=dt)<0){saveT=10;save()}
